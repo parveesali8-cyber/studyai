@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyAI - Your AI Study Buddy</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --text: #172033;
+    --muted: #6b7280;
+    --primary: #635bff;
+    --primary2: #7c3aed;
+    --border: #e5e7eb;
+    --user: #635bff;
+    --bot: #eef2ff;
+}
+
+body.dark {
+    --bg: #0f172a;
+    --card: #172033;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #293548;
+    --bot: #202b44;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+/* NAVBAR */
+
+.navbar {
+    height: 70px;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6%;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.logo span {
+    color: var(--primary);
+}
+
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.theme-btn {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 10px 13px;
+    border-radius: 10px;
+}
+
+/* HERO */
+
+.hero {
+    text-align: center;
+    padding: 65px 20px 35px;
+}
+
+.hero h1 {
+    font-size: clamp(36px, 6vw, 64px);
+    line-height: 1.05;
+    margin-bottom: 18px;
+}
+
+.hero h1 span {
+    color: var(--primary);
+}
+
+.hero p {
+    max-width: 680px;
+    margin: auto;
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1.6;
+}
+
+/* APP */
+
+.app {
+    width: 94%;
+    max-width: 1200px;
+    margin: 30px auto 70px;
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    gap: 20px;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px;
+    height: fit-content;
+}
+
+.sidebar h3 {
+    margin-bottom: 15px;
+}
+
+.side-btn {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    color: var(--text);
+    padding: 13px;
+    margin-bottom: 7px;
+    border-radius: 10px;
+}
+
+.side-btn:hover,
+.side-btn.active {
+    background: var(--bot);
+    color: var(--primary);
+}
+
+/* CHAT */
+
+.chat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    min-height: 600px;
+    display: flex;
+    flex-direction: column;
+}
+
+.chat-header {
+    padding: 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.chat-header h2 {
+    margin-bottom: 5px;
+}
+
+.chat-header p {
+    color: var(--muted);
+}
+
+.messages {
+    flex: 1;
+    padding: 22px;
+    overflow-y: auto;
+    min-height: 400px;
+    max-height: 520px;
+}
+
+.message {
+    display: flex;
+    margin-bottom: 18px;
+}
+
+.message.user {
+    justify-content: flex-end;
+}
+
+.bubble {
+    max-width: 78%;
+    padding: 14px 17px;
+    border-radius: 15px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+}
+
+.bot .bubble {
+    background: var(--bot);
+}
+
+.user .bubble {
+    background: var(--user);
+    color: white;
+}
+
+/* INPUT */
+
+.input-area {
+    padding: 16px;
+    border-top: 1px solid var(--border);
+}
+
+.input-box {
+    display: flex;
+    gap: 10px;
+}
+
+.input-box textarea {
+    flex: 1;
+    resize: none;
+    min-height: 52px;
+    max-height: 130px;
+    padding: 15px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    outline: none;
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+}
+
+.send-btn {
+    background: var(--primary);
+    color: white;
+    padding: 0 20px;
+    border-radius: 12px;
+}
+
+.send-btn:hover {
+    opacity: .9;
+}
+
+/* QUICK BUTTONS */
+
+.quick {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    margin-top: 10px;
+}
+
+.quick button {
+    white-space: nowrap;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    border-radius: 9px;
+}
+
+/* FOOTER */
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    padding: 30px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 800px) {
+    .app {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        display: flex;
+        gap: 7px;
+        overflow-x: auto;
+    }
+
+    .sidebar h3 {
+        display: none;
+    }
+
+    .side-btn {
+        min-width: 110px;
+        text-align: center;
+    }
+
+    .bubble {
+        max-width: 90%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">Study<span>AI</span></div>
+
+    <div class="nav-right">
+        <button class="theme-btn" onclick="toggleTheme()">
+            🌙 Theme
+        </button>
+    </div>
+</header>
+
+<section class="hero">
+    <h1>Study smarter with <span>AI</span></h1>
+    <p>
+        Your personal AI study buddy. Ask questions, understand difficult
+        topics, practice quizzes and learn at your own speed.
+    </p>
+</section>
+
+<main class="app">
+
+    <aside class="sidebar">
+        <h3>Study Tools</h3>
+
+        <button class="side-btn active" onclick="selectTool('AI Tutor', this)">
+            🤖 AI Tutor
+        </button>
+
+        <button class="side-btn" onclick="selectTool('Math', this)">
+            🔢 Math
+        </button>
+
+        <button class="side-btn" onclick="selectTool('Science', this)">
+            🔬 Science
+        </button>
+
+        <button class="side-btn" onclick="selectTool('English', this)">
+            📚 English
+        </button>
+
+        <button class="side-btn" onclick="selectTool('Quiz', this)">
+            📝 Quiz
+        </button>
+
+        <button class="side-btn" onclick="selectTool('Study Tips', this)">
+            🎯 Study Tips
+        </button>
+    </aside>
+
+    <section class="chat-card">
+
+        <div class="chat-header">
+            <h2 id="toolTitle">🤖 AI Tutor</h2>
+            <p id="toolDescription">
+                Ask me anything about your studies.
+            </p>
+        </div>
+
+        <div class="messages" id="messages">
+
+            <div class="message bot">
+                <div class="bubble">
+                    👋 Hi! I'm your StudyAI tutor.
+
+                    Ask me a question like:
+
+                    • Explain photosynthesis
+                    • Help me solve 2 + 2
+                    • What is a noun?
+                    • Give me a science quiz
+                    • How can I study better?
+                </div>
+            </div>
+
+        </div>
+
+        <div class="input-area">
+
+            <div class="input-box">
+                <textarea
+                    id="question"
+                    placeholder="Ask your study question..."
+                    onkeydown="handleEnter(event)"
+                ></textarea>
+
+                <button class="send-btn" onclick="sendMessage()">
+                    Send
+                </button>
+            </div>
+
+            <div class="quick">
+                <button onclick="quickAsk('Explain this topic in simple words')">
+                    💡 Explain
+                </button>
+
+                <button onclick="quickAsk('Give me 5 quiz questions')">
+                    📝 Quiz
+                </button>
+
+                <button onclick="quickAsk('Summarize this topic')">
+                    📖 Summarize
+                </button>
+
+                <button onclick="quickAsk('Give me a study plan')">
+                    🎯 Study Plan
+                </button>
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    © 2026 StudyAI • Learn smarter, not harder.
+</footer>
+
+<script>
+
+let currentTool = "AI Tutor";
+
+/* THEME */
+
+function toggleTheme() {
+    document.body.classList.toggle("dark");
+
+    localStorage.setItem(
+        "studyTheme",
+        document.body.classList.contains("dark") ? "dark" : "light"
+    );
+}
+
+if (localStorage.getItem("studyTheme") === "dark") {
+    document.body.classList.add("dark");
+}
+
+
+/* TOOL SELECTION */
+
+function selectTool(tool, button) {
+
+    currentTool = tool;
+
+    document.querySelectorAll(".side-btn").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    document.getElementById("toolTitle").innerText =
+        getToolIcon(tool) + " " + tool;
+
+    document.getElementById("toolDescription").innerText =
+        getToolDescription(tool);
+
+    document.getElementById("question").placeholder =
+        "Ask about " + tool + "...";
+}
+
+function getToolIcon(tool) {
+
+    const icons = {
+        "AI Tutor": "🤖",
+        "Math": "🔢",
+        "Science": "🔬",
+        "English": "📚",
+        "Quiz": "📝",
+        "Study Tips": "🎯"
+    };
+
+    return icons[tool] || "🤖";
+}
+
+function getToolDescription(tool) {
+
+    const descriptions = {
+        "AI Tutor": "Ask me anything about your studies.",
+        "Math": "Get help understanding mathematics.",
+        "Science": "Learn science with simple explanations.",
+        "English": "Improve your English and grammar.",
+        "Quiz": "Practice with quiz questions.",
+        "Study Tips": "Learn better study techniques."
+    };
+
+    return descriptions[tool] || "";
+}
+
+
+/* SEND MESSAGE */
+
+function sendMessage() {
+
+    const input = document.getElementById("question");
+    const text = input.value.trim();
+
+    if (!text) return;
+
+    addMessage(text, "user");
+
+    input.value = "";
+
+    setTimeout(() => {
+
+        const answer = generateDemoAnswer(text);
+
+        addMessage(answer, "bot");
+
+    }, 600);
+}
+
+
+/* ENTER KEY */
+
+function handleEnter(event) {
+
+    if (event.key === "Enter" && !event.shiftKey) {
+
+        event.preventDefault();
+
+        sendMessage();
+    }
+}
+
+
+/* QUICK QUESTIONS */
+
+function quickAsk(text) {
+
+    document.getElementById("question").value = text;
+
+    sendMessage();
+}
+
+
+/* ADD MESSAGE */
+
+function addMessage(text, type) {
+
+    const messages = document.getElementById("messages");
+
+    const message = document.createElement("div");
+
+    message.className = "message " + type;
+
+    const bubble = document.createElement("div");
+
+    bubble.className = "bubble";
+
+    bubble.innerText = text;
+
+    message.appendChild(bubble);
+
+    messages.appendChild(message);
+
+    messages.scrollTop = messages.scrollHeight;
+
+    saveChat();
+}
+
+
+/* DEMO AI */
+
+function generateDemoAnswer(question) {
+
+    const q = question.toLowerCase();
+
+    if (
+        q.includes("photosynthesis") ||
+        q.includes("plant")
+    ) {
+
+        return `🌱 Photosynthesis is the process plants use to make their food.
+
+Plants use:
+
+☀️ Sunlight
+💧 Water
+🌬️ Carbon dioxide
+
+They produce:
+
+🍃 Glucose (food)
+💨 Oxygen
+
+Simple idea:
+
+Sunlight + Water + Carbon Dioxide → Food + Oxygen
+
+This process mainly happens in the leaves of plants.`;
+    }
+
+
+    if (
+        q.includes("noun") ||
+        q.includes("grammar")
+    ) {
+
+        return `📚 A noun is a word that names a person, place, animal, thing or idea.
+
+Examples:
+
+Person → teacher
+Place → school
+Animal → cat
+Thing → book
+Idea → happiness
+
+Example sentence:
+
+"The student reads a book."
+
+Student and book are nouns.`;
+    }
+
+
+    if (
+        q.includes("2 + 2") ||
+        q.includes("2+2")
+    ) {
+
+        return `🔢 2 + 2 = 4
+
+Think of it as:
+
+🍎🍎 + 🍎🍎 = 🍎🍎🍎🍎
+
+So the answer is 4.`;
+    }
+
+
+    if (
+        q.includes("quiz") ||
+        currentTool === "Quiz"
+    ) {
+
+        return `📝 Here's a quick quiz:
+
+1. What is photosynthesis?
+
+A) A type of animal
+B) How plants make food
+C) A type of rock
+
+2. What is 5 × 5?
+
+A) 10
+B) 20
+C) 25
+
+3. Which word is a noun?
+
+A) Run
+B) School
+C) Quickly
+
+Answers:
+
+1 → B
+2 → C
+3 → B`;
+    }
+
+
+    if (
+        q.includes("study plan") ||
+        q.includes("study better") ||
+        currentTool === "Study Tips"
+    ) {
+
+        return `🎯 Simple Study Plan
+
+1. Study for 25 minutes.
+2. Take a 5-minute break.
+3. Review what you learned.
+4. Practice questions.
+5. Take a longer break after 3–4 sessions.
+
+⭐ Tip:
+
+Don't only read your notes. Try to explain the topic in your own words.`;
+    }
+
+
+    if (
+        q.includes("summarize") ||
+        q.includes("summary")
+    ) {
+
+        return `📖 To summarize a lesson:
+
+• Find the main idea.
+• Identify important facts.
+• Remove unnecessary details.
+• Write the ideas in simple words.
+• Review your summary.
+
+Send me the lesson text and I can help you create a short study summary.`;
+    }
+
+
+    return `🤖 Demo Tutor
+
+I understand your question:
+
+"${question}"
+
+For the first version, I'm running a built-in study assistant.
+
+You can ask me about:
+
+📚 English
+🔢 Mathematics
+🔬 Science
+📝 Quizzes
+🎯 Study techniques
+
+For a real AI answer to almost any question, the next version can connect this website to an AI API.`;
+}
+
+
+/* SAVE CHAT */
+
+function saveChat() {
+
+    localStorage.setItem(
+        "studyChat",
+        document.getElementById("messages").innerHTML
+    );
+}
+
+
+/* LOAD CHAT */
+
+const savedChat = localStorage.getItem("studyChat");
+
+if (savedChat) {
+
+    document.getElementById("messages").innerHTML = savedChat;
+}
+
+</script>
+
+</body>
+</html>
